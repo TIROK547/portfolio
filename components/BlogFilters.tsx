@@ -29,6 +29,8 @@ export default function BlogFilters({
   const queryString = searchParams.toString()
   const [q, setQ] = useState(initialQuery)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const submitted = useRef(new Set<string>())
+  const composing = useRef(false)
 
   const selectedCategories = new Set(searchParams.getAll('category'))
   const [selectedTagValues, setOptimisticTags] = useOptimistic(searchParams.getAll('tag'))
@@ -37,6 +39,7 @@ export default function BlogFilters({
 
   function navigate(next: URLSearchParams) {
     const s = next.toString()
+    submitted.current.add(s)
     router.push(s ? `${base}?${s}` : base, { scroll: false })
   }
 
@@ -45,21 +48,34 @@ export default function BlogFilters({
     timer.current = null
   }
   useEffect(() => {
+    if (submitted.current.delete(queryString)) return
+    submitted.current.clear()
     cancelPending()
-    // URL navigation (including Back/Forward) is the source of truth.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setQ(initialQuery)
   }, [initialQuery, queryString])
-  useEffect(() => () => cancelPending(), [])
+  useEffect(() => {
+    function restore() {
+      submitted.current.clear()
+      cancelPending()
+      setQ(new URLSearchParams(window.location.search).get('q') ?? '')
+    }
+    window.addEventListener('popstate', restore)
+    return () => {
+      window.removeEventListener('popstate', restore)
+      cancelPending()
+    }
+  }, [])
 
   function search(value: string) {
     setQ(value)
     cancelPending()
+    if (composing.current) return
     timer.current = setTimeout(() => {
       const next = new URLSearchParams(window.location.search)
       next.delete('page')
       if (value.trim()) next.set('q', value.trim())
       else next.delete('q')
+      submitted.current.add(next.toString())
       router.replace(`${base}${next.size ? `?${next}` : ''}`, { scroll: false })
     }, 350)
   }
@@ -93,7 +109,7 @@ export default function BlogFilters({
   function clearAll() {
     cancelPending()
     setQ('')
-    router.push(base, { scroll: false })
+    navigate(new URLSearchParams())
   }
 
   // Keep existing multi-filter links readable until the visitor chooses a new value.
@@ -117,7 +133,12 @@ export default function BlogFilters({
           <span className="block opacity-60">find a post</span>
           <input
             type="search"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             value={q}
+            onCompositionStart={() => { composing.current = true; cancelPending() }}
+            onCompositionEnd={(event) => { composing.current = false; search(event.currentTarget.value) }}
             onChange={(e) => search(e.target.value)}
             placeholder="Search title, excerpt, content…"
             className="w-full bg-transparent border border-terminal-text-light/20 dark:border-terminal-text-dark/20 px-3 py-2 text-sm focus:outline-none focus:border-terminal-accent-cyan"

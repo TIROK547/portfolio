@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import type { Project } from '@/lib/db'
 import ProjectCard from './ProjectCard'
 import TerminalSelect from './TerminalSelect'
@@ -14,8 +14,15 @@ export default function ProjectExplorer({
   initialStack?: string[]
 }) {
   const [query, setQuery] = useState('')
+  const search = useDeferredValue(query).trim().toLowerCase()
   const [status, setStatus] = useState('')
   const [stack, setStack] = useState(initialStack)
+  const stackKey = JSON.stringify(initialStack)
+  const [previousStackKey, setPreviousStackKey] = useState(stackKey)
+  if (stackKey !== previousStackKey) {
+    setPreviousStackKey(stackKey)
+    setStack(initialStack)
+  }
   const technologies = [...new Set(projects.flatMap((p) => p.stack))].sort()
   const filtered = projects.filter(
     (p) =>
@@ -23,7 +30,7 @@ export default function ProjectExplorer({
       (!stack.length || stack.some((technology) => p.stack.includes(technology))) &&
       `${p.name} ${p.summary} ${p.description} ${p.stack.join(' ')}`
         .toLowerCase()
-        .includes(query.toLowerCase().trim()),
+        .includes(search),
   )
   return (
     <>
@@ -33,6 +40,9 @@ export default function ProjectExplorer({
             <span className="block opacity-60">find a project</span>
             <input
               type="search"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               className="w-full bg-transparent border border-terminal-text-light/20 dark:border-terminal-text-dark/20 px-3 py-2 text-sm focus:outline-none focus:border-terminal-accent-cyan"
               placeholder="Search name, description, stack…"
               value={query}

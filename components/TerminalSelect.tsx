@@ -87,7 +87,7 @@ export default function TerminalSelect({
   }
 
   function keyDown(event: KeyboardEvent<HTMLButtonElement | HTMLInputElement>) {
-    if (disabled) return
+    if (disabled || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
     const last = options.length - 1
     switch (event.key) {
       case 'ArrowDown':
@@ -194,7 +194,10 @@ export default function TerminalSelect({
           placeholder={placeholder ?? `Search ${label}…`}
           maxLength={maxLength}
           autoComplete="off"
-          onFocus={() => show()}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          onFocus={() => { if (!open) show() }}
           onClick={() => {
             if (!open) show()
           }}

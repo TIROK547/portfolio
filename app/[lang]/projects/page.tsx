@@ -32,7 +32,7 @@ export default async function ProjectsPage({ params, searchParams }: { params: P
           </p>
         </div>
 
-        <ProjectExplorer projects={projects} locale={lang} initialStack={Array.isArray(stack) ? stack : stack ? [stack] : []} key={JSON.stringify(stack ?? [])} />
+        <ProjectExplorer projects={projects} locale={lang} initialStack={Array.isArray(stack) ? stack : stack ? [stack] : []} />
       </div>
     </div>
   );
