@@ -8,7 +8,7 @@ export default function PostCard({ post, locale = 'en' }: { post: PostSummary; l
   return (
     <article className="border border-terminal-text-light/20 dark:border-terminal-text-dark/20 hover:border-terminal-accent-amber dark:hover:border-terminal-accent-amber transition-colors group flex flex-col">
       <Link href={href} tabIndex={-1} aria-hidden>
-        <BlogCover cover={post.coverImage} slug={post.slug} />
+        <BlogCover post={post} locale={locale} />
       </Link>
       <div className="p-4 flex flex-col gap-3 flex-1">
         <div className="text-xs text-terminal-text-light/60 dark:text-terminal-text-dark/60 flex flex-wrap gap-x-3">

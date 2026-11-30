@@ -95,6 +95,7 @@ Runtime data to keep backed up:
 |------|----------|
 | `$DATA_DIR/site.db` | Posts, drafts, categories, tags, projects, comments, settings |
 | `$DATA_DIR/uploads/` | Images uploaded through the editor |
+| `$DATA_DIR/cover-cache/` | Generated WebP blog covers; safe to delete and excluded from backup ZIPs |
 
 The admin settings page (`/settings` in the editor) can export a ZIP of both. Download and store it somewhere off the server. The install script's restore option accepts the same ZIP format.
 

@@ -158,7 +158,7 @@ export default async function PostPage({ params }: { params: Params }) {
           <div className="h-px bg-terminal-text-light/20 dark:bg-terminal-text-dark/20 mt-6" />
         </header>
 
-        <BlogCover cover={post.coverImage} slug={post.slug} article />
+        <BlogCover post={post} locale={lang} article />
 
         <div className="text-sm sm:text-base">
           <Markdown>{post.content}</Markdown>

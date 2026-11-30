@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "node scripts/start.mjs",
     "lint": "eslint .",
+    "test:covers": "tsx scripts/test-blog-covers.ts",
     "test:projects": "tsx scripts/test-projects.ts",
     "test:recovery": "tsx scripts/test-recovery.ts",
     "postbuild": "node scripts/prepare-standalone.mjs",
@@ -28,6 +29,7 @@
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-stringify": "^11.0.0",
+    "sharp": "^0.35.5",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0"
   },
