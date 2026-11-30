@@ -1,4 +1,5 @@
 import PostViews from '@/components/PostViews'
+import BlogCover from '@/components/BlogCover'
 import { SITE_URL, jsonLd, postUrl, PERSON_ID, WEBSITE_ID, absoluteUrl, truncateDescription } from '@/lib/seo'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -157,12 +158,7 @@ export default async function PostPage({ params }: { params: Params }) {
           <div className="h-px bg-terminal-text-light/20 dark:bg-terminal-text-dark/20 mt-6" />
         </header>
 
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={post.coverImage ?? `/${lang}/blog/${encodeURIComponent(post.slug)}/opengraph-image`}
-          alt={`Cover image for "${post.title}"`}
-          className="w-full max-h-[420px] object-cover mb-8 border border-terminal-text-light/20 dark:border-terminal-text-dark/20"
-        />
+        <BlogCover cover={post.coverImage} slug={post.slug} article />
 
         <div className="text-sm sm:text-base">
           <Markdown>{post.content}</Markdown>
