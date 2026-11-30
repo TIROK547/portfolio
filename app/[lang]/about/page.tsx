@@ -1,11 +1,12 @@
 import Image from 'next/image'
+import Link from 'next/link'
+import BackLink from '@/components/BackLink'
+import TechIcon from '@/components/TechIcon'
+import { getSettings } from '@/lib/db'
 import { pageMetadata, pageSchema, jsonLd, siteUrl } from '@/lib/seo'
-import TechIcon from "@/components/TechIcon";
-import BackLink from "@/components/BackLink";
-import { getSettings } from "@/lib/db";
-import { ageFrom, bioParagraphs } from "@/lib/settings";
+import { ageFrom, bioParagraphs } from '@/lib/settings'
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
@@ -13,161 +14,48 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  const { profile, skills, interests, resumeUpdated } = getSettings();
-  const age = ageFrom(profile.birthDate);
-  const bio = bioParagraphs(profile.bio, age);
+  const { lang } = await params
+  const { profile, skills, interests, resumeUpdated } = getSettings()
+  const age = ageFrom(profile.birthDate)
 
   return (
-    <div className="min-h-screen py-8 sm:py-12 px-4">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(pageSchema('ProfilePage', 'About', siteUrl(lang, 'about'))) }} />
-      <div className="max-w-4xl mx-auto">
-        <BackLink fallback={`/${lang}`} className="inline-block mb-6" />
-        {/* Header */}
-        <div className="mb-8 sm:mb-12">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">
-            <span aria-hidden="true" className="text-terminal-accent-red">$ </span>About {profile.name}
-          </h1>
-          <div className="h-px bg-terminal-text-light/20 dark:border-terminal-text-dark/20" />
+      <BackLink fallback={`/${lang}`} />
+      <header className="mb-12 mt-10 grid items-center gap-8 border-y border-terminal-text-dark/25 py-8 sm:mt-16 sm:grid-cols-[minmax(0,1fr)_13rem] sm:py-10">
+        <div>
+          <p className="text-xs uppercase tracking-widest text-terminal-accent-yellow">About me / Developer profile</p>
+          <h1 className="my-5 break-words text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
+          <p className="text-lg text-terminal-accent-cyan">{profile.role}</p>
+          <p className="mt-3 text-sm text-terminal-text-dark/75">{profile.location} <span aria-hidden="true">·</span> {age} years old</p>
+          <Link href={`/${lang}/projects`} className="mt-6 inline-block border-b border-terminal-accent-cyan/50 py-1 text-sm hover:text-terminal-accent-cyan">Browse my projects <span aria-hidden="true">→</span></Link>
         </div>
-
-        {/* Profile Section */}
-        <div className="mb-8 sm:mb-12 border border-terminal-text-light/20 dark:border-terminal-text-dark/20 p-4 sm:p-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            <div className="md:col-span-1">
-              <Image
-                width={600} height={600} sizes="(max-width: 768px) 90vw, 280px"
-                src="/images/profile.jpg"
-                alt={profile.name}
-                className="w-full h-auto border-2 border-terminal-text-light dark:border-terminal-text-dark grayscale hover:grayscale-0 transition-all"
-              />
-            </div>
-            <div className="md:col-span-2 space-y-3 text-sm">
-              <div>
-                <span className="text-terminal-accent-cyan">name:</span>{" "}
-                <span className="text-terminal-accent-yellow">
-                  {profile.name}
-                </span>
-              </div>
-              <div>
-                <span className="text-terminal-accent-cyan">alias:</span>{" "}
-                <span className="text-terminal-accent-yellow">{profile.alias}</span>
-              </div>
-              <div>
-                <span className="text-terminal-accent-cyan">age:</span>{" "}
-                <span className="text-terminal-accent-yellow">{age}</span>
-              </div>
-              <div>
-                <span className="text-terminal-accent-cyan">location:</span>{" "}
-                <span className="text-terminal-accent-yellow">{profile.location}</span>
-              </div>
-              <div>
-                <span className="text-terminal-accent-cyan">role:</span>{" "}
-                <span className="text-terminal-accent-yellow">
-                  {profile.role}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Bio */}
-        <div className="mb-8 sm:mb-12">
-          <h2 className="text-lg sm:text-xl font-bold text-terminal-text-light dark:text-terminal-text-dark mb-3 sm:mb-4">
-            <span className="text-terminal-accent-red">#</span> Bio
-          </h2>
-          <div className="space-y-4 text-terminal-text-light/80 dark:text-terminal-text-dark/80 leading-relaxed">
-            {bio.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
-            ))}
-          </div>
-        </div>
-
-        {/* Skills */}
-        <div className="mb-8 sm:mb-12">
-          <h2 className="text-lg sm:text-xl font-bold text-terminal-text-light dark:text-terminal-text-dark mb-3 sm:mb-4">
-            <span className="text-terminal-accent-red">#</span> Technical Skills
-          </h2>
-          <div className="border border-terminal-text-light/20 dark:border-terminal-text-dark/20 p-4">
-            <div className="space-y-4 text-sm">
-              {skills.map(({ category, items }) => (
-                <div key={category}>
-                  <div className="text-terminal-accent-cyan mb-2">
-                    {category.charAt(0).toUpperCase() + category.slice(1)}:
-                  </div>
-                  <div className="flex flex-wrap gap-2 pl-4">
-                    {items.map((skill, index) => (
-                      <span
-                        key={index}
-                        className="px-2 py-1 border border-terminal-text-light/20 dark:border-terminal-text-dark/20 text-terminal-text-light dark:text-terminal-text-dark flex items-center gap-1.5"
-                      >
-                        <TechIcon name={skill} size={14} />
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Interests */}
-        <div className="mb-8 sm:mb-12">
-          <h2 className="text-lg sm:text-xl font-bold text-terminal-text-light dark:text-terminal-text-dark mb-3 sm:mb-4">
-            <span className="text-terminal-accent-red">#</span> Interests &
-            Focus Areas
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {interests.map((interest, index) => (
-              <div
-                key={index}
-                className="border border-terminal-text-light/20 dark:border-terminal-text-dark/20 p-3 text-sm"
-              >
-                <span className="text-terminal-accent-pink">→</span>{" "}
-                <span className="text-terminal-text-light dark:text-terminal-text-dark">
-                  {interest}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Resume Download */}
-        <div className="mb-8 sm:mb-12">
-          <h2 className="text-lg sm:text-xl font-bold text-terminal-text-light dark:text-terminal-text-dark mb-3 sm:mb-4">
-            <span className="text-terminal-accent-red">#</span> Resume
-          </h2>
-          <div className="border border-terminal-text-light/20 dark:border-terminal-text-dark/20 p-6 hover:border-terminal-accent-cyan dark:hover:border-terminal-accent-cyan transition-colors">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <p className="text-terminal-text-light dark:text-terminal-text-dark mb-2">
-                  Download my full resume in PDF format
-                </p>
-                <p className="text-xs text-terminal-text-light/60 dark:text-terminal-text-dark/60">
-                  Last updated: {resumeUpdated}
-                </p>
-              </div>
-              <a
-                href="/resume.pdf"
-                download="ALIREZA-GHOTBI-Resume.pdf"
-                className="inline-flex items-center gap-2 px-4 py-2 border border-terminal-accent-cyan text-terminal-accent-cyan hover:bg-terminal-accent-cyan hover:text-terminal-bg-dark dark:hover:text-terminal-bg-dark transition-colors"
-              >
-                <span>↓</span>
-                <span>Download Resume</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer note */}
-        <div className="border-t border-terminal-text-light/20 dark:border-terminal-text-dark/20 pt-6">
-          <p className="text-xs text-terminal-text-light/60 dark:text-terminal-text-dark/60">
-            <span className="text-terminal-accent-red">$</span> Always learning,
-            always building.
-          </p>
-        </div>
+        <figure className="w-36 -rotate-2 border border-terminal-text-dark/30 bg-terminal-text-dark/[.05] p-2 sm:w-full">
+          <Image src="/images/profile.jpg" width={300} height={300} sizes="(max-width: 639px) 128px, 190px" alt={`Portrait of ${profile.name}`} className="aspect-square w-full object-cover" />
+          <figcaption className="mt-2 break-all text-center text-xs text-terminal-accent-yellow">@{profile.alias}</figcaption>
+        </figure>
+      </header>
+      <section className="grid gap-4 sm:grid-cols-[11rem_1fr]">
+        <h2 className="text-xl font-bold">Background</h2>
+        <div className="space-y-4 leading-7 text-terminal-text-dark/85">{bioParagraphs(profile.bio, age).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
+      </section>
+      <div className="my-12 grid gap-8 border-y border-terminal-text-dark/20 py-8 md:grid-cols-[3fr_2fr]">
+        <section>
+          <h2 className="mb-5 text-xl font-bold">Technical skills</h2>
+          <dl className="space-y-5">{skills.map(group => <div key={group.category}>
+            <dt className="mb-2 text-xs uppercase tracking-widest text-terminal-accent-cyan">{group.category}</dt>
+            <dd className="flex flex-wrap gap-2">{group.items.map(skill => <span key={skill} className="inline-flex items-center gap-2 border border-terminal-text-dark/20 px-2 py-1 text-sm"><TechIcon name={skill} size={14} />{skill}</span>)}</dd>
+          </div>)}</dl>
+        </section>
+        <section className="self-start bg-terminal-accent-yellow/[.05] p-5 sm:p-6">
+          <h2 className="mb-4 text-xl font-bold">Focus areas</h2>
+          <ul className="divide-y divide-terminal-text-dark/15">{interests.map((interest, index) => <li key={interest} className="flex gap-4 py-3 text-sm"><span aria-hidden="true" className="text-terminal-accent-yellow">{String(index + 1).padStart(2, '0')}</span>{interest}</li>)}</ul>
+        </section>
       </div>
+      <section className="mb-8 flex flex-wrap items-center justify-between gap-5">
+        <div><h2 className="text-xl font-bold">Résumé</h2><p className="mt-1 text-xs text-terminal-text-dark/70">PDF · Updated {resumeUpdated}</p></div>
+        <a href="/resume.pdf" download="ALIREZA-GHOTBI-Resume.pdf" className="bg-terminal-accent-yellow px-4 py-3 text-sm font-bold text-terminal-bg-dark hover:bg-terminal-text-dark">Download résumé <span aria-hidden="true">↓</span></a>
+      </section>
     </div>
-  );
+  )
 }
