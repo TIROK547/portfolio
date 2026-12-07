@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alireza Ghotbi - Resume</title>
+<style>
+  @page { size: Letter; margin: 0.53in 0.57in; }
+  * { box-sizing: border-box; }
+  body { max-width: 7.36in; margin: 20px auto; color: #18212c; font: 10.5pt/1.26 "Liberation Serif", Georgia, serif; }
+  header { text-align: center; margin-bottom: 12pt; }
+  h1 { margin: 0; font-size: 23pt; line-height: 1.04; }
+  header p { margin: 4pt 0 0; }
+  .contact { font-size: 9.5pt; }
+  .contact a + a::before { content: " | "; color: #657185; margin: 0 3pt; }
+  h2 { font-size: 13pt; margin: 11pt 0 4pt; border-bottom: 0.6pt solid #a8b3c0; padding-bottom: 1pt; }
+  h3 { font-size: 10.5pt; margin: 0; }
+  h3:not(h2 + h3) { margin-top: 5pt; }
+  .row { display: flex; justify-content: space-between; gap: 12pt; }
+  .meta { font-weight: normal; color: #465365; white-space: nowrap; }
+  .role { font-style: italic; }
+  a { color: inherit; text-decoration: none; }
+  ul { margin: 3pt 0 0; padding-left: 13pt; }
+  li { margin-bottom: 2pt; }
+  @media print { body { margin: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Alireza Ghotbi</h1>
+  <p>Backend Developer</p>
+  <p class="contact"><a href="tel:+989222542673">+98 922 254 2673</a><a href="mailto:dev@tirok.ir">dev@tirok.ir</a><a href="https://github.com/TIROK547">github.com/TIROK547</a><a href="https://www.linkedin.com/in/alireza-ghotbi-jeshvaghani">LinkedIn</a><a href="https://portfolio.tirok.ir">portfolio.tirok.ir</a></p>
+</header>
+  <h2>Experience</h2>
+  <h3 class="row"><span>Mid-Level Backend Developer</span><span class="meta">Nov 2024 – Mar 2025</span></h3><div class="row role"><span>TeleVisit24</span><span class="meta">Tehran, Iran</span></div>
+  <ul>
+  <li>Built Django REST APIs for doctor profiles and the appointment lifecycle, including booking, confirmation, rescheduling, and cancellation.</li>
+  <li>Implemented real-time patient-doctor chat with Django Channels and WebSockets, including typing indicators and read receipts. Integrated separate FastAPI services for experimental symptom prediction and emergency classification.</li>
+  <li>Implemented JWT authentication and role-based access across patient, doctor, and admin workflows. Deployed the Django and Next.js services with Docker and Cloudflare Tunnel.</li>
+  </ul>
+  <h3 class="row"><span>Backend Developer Intern</span><span class="meta">Nov 2023 – May 2024</span></h3><div class="row role"><span>Kelaasor</span><span class="meta">Tehran, Iran</span></div>
+  <ul>
+  <li>Built Django REST endpoints for student registration, SMS verification, support tickets, and messaging in a bootcamp management platform.</li>
+  <li>Used Django Groups to separate technical and financial admin permissions and Celery to send SMS notifications asynchronously.</li>
+  </ul>
+  <h2>Selected Projects</h2>
+  <h3 class="row"><a href="https://music.tirok.ir">TTV Music</a><span class="meta">Python, FastAPI, Telethon, PostgreSQL, JavaScript</span></h3>
+  <ul>
+  <li>Built and deployed a web player that turns Telegram channels into a searchable music library with channel follows, lyrics, and synced listening history.</li>
+  <li>Built a background ingestion worker backed by a PostgreSQL import queue. Served audio and artwork from private object storage using short-lived signed URLs.</li>
+  </ul>
+  <h3 class="row"><a href="https://github.com/TIROK547/Taraz">Taraz</a><span class="meta">Python, Flask, SQLite, pypdf</span></h3>
+  <ul>
+  <li>Built a Persian-language PDF tender review tool that compares warranty terms, links findings to source pages, and tracks supplier revisions and buyer amendments.</li>
+  </ul>
+  <h3 class="row"><a href="https://github.com/TIROK547/genode-calculator">Calcirok</a><span class="meta">C++17, Qt Widgets, CMake</span></h3>
+  <ul>
+  <li>Built a Linux Qt calculator with a separate arithmetic engine and a freestanding C++ edition with COM1 serial I/O for the NOVA roottask target.</li>
+  </ul>
+  <h2>Open Source Contributions</h2>
+  <div class="row"><span><strong><a href="https://github.com/topoteretes/cognee/pull/2130">cognee</a></strong> — Added return type annotations to core API functions.</span><span class="meta">Feb 2026</span></div>
+  <div class="row"><span><strong><a href="https://github.com/Keivan-sf/Bushuray-core/pull/30">Bushuray-core</a></strong> — Added a configurable URL for connection latency tests.</span><span class="meta">Jul 2026</span></div>
+  <h2>Technical Skills</h2>
+  <div><strong>Languages:</strong> Python, Go, C++, JavaScript, TypeScript, SQL</div>
+  <div><strong>Frameworks:</strong> Django, Django REST Framework, FastAPI, Flask, Gin, Next.js, React, Qt Widgets</div>
+  <div><strong>Data and APIs:</strong> PostgreSQL, SQLite, Redis, REST, WebSockets, JWT, OpenAPI, Celery</div>
+  <div><strong>Tools:</strong> Linux, Docker, Docker Compose, Git, CMake, Nginx, Cloudflare Tunnel, Vercel</div>
+  <h2>Education</h2>
+  <h3 class="row"><span>Yadegar-e Emam University</span><span class="meta">Nov 2024 – Present</span></h3><div class="row role"><span>B.Sc. in Software Engineering</span><span class="meta">Tehran, Iran</span></div>
+</body>
+</html>
