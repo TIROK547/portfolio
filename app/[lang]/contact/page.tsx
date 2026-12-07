@@ -1,8 +1,8 @@
+import BackLink from '@/components/BackLink'
+import { getSettings } from '@/lib/db'
 import { pageMetadata, pageSchema, jsonLd, siteUrl } from '@/lib/seo'
-import BackLink from '@/components/BackLink';
-import { getSettings } from '@/lib/db';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
@@ -10,121 +10,48 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 export default async function ContactPage({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  const { contact: c } = getSettings();
-
-  const contacts = [
-    { label: 'email', value: c.email, href: `mailto:${c.email}`, icon: '📧' },
-    ...(c.telegram ? [{ label: 'telegram', value: `@${c.telegram}`, href: `https://t.me/${c.telegram}`, icon: '✈' }] : []),
-    ...(c.github ? [{ label: 'github', value: c.github, href: `https://github.com/${c.github}`, icon: '🔗' }] : []),
-    ...(c.linkedin ? [{ label: 'linkedin', value: c.linkedin.replace(/^https:\/\/(www\.)?/, ''), href: c.linkedin, icon: '💼' }] : []),
-  ];
+  const { lang } = await params
+  const { contact, profile } = getSettings()
+  const channels = [
+    { name: 'Telegram', value: contact.telegram && `@${contact.telegram}`, href: `https://t.me/${contact.telegram}` },
+    { name: 'GitHub', value: contact.github, href: `https://github.com/${contact.github}` },
+    { name: 'LinkedIn', value: contact.linkedin.replace(/^https:\/\/(www\.)?/, ''), href: contact.linkedin },
+  ].filter(channel => channel.value)
 
   return (
-    <div className="min-h-screen py-8 sm:py-12 px-4">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(pageSchema('ContactPage', 'Contact', siteUrl(lang, 'contact'))) }} />
-      <div className="max-w-4xl mx-auto">
-        <BackLink fallback={`/${lang}`} className="inline-block mb-6" />
-        {/* Header */}
-        <div className="mb-8 sm:mb-12">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">
-            <span aria-hidden="true" className="text-terminal-accent-red">$ </span>Contact
-          </h1>
-          <div className="h-px bg-terminal-text-light/20 dark:bg-terminal-text-dark/20" />
-        </div>
-
-        {/* Intro */}
-        <div className="mb-8 sm:mb-12">
-          <div className="border border-terminal-text-light/20 dark:border-terminal-text-dark/20 p-4 sm:p-6 terminal-window">
-            <div className="absolute top-0 left-0 right-0 h-6 border-b border-terminal-text-light/20 dark:border-terminal-text-dark/20 flex items-center px-2 gap-2">
-              <span className="text-xs text-terminal-accent-pink">●</span>
-              <span className="text-xs text-terminal-accent-cyan">●</span>
-              <span className="text-xs text-terminal-text-dark">●</span>
-              <span className="text-xs ml-2">greeting.txt</span>
-            </div>
-            <div className="mt-4 text-terminal-text-light/80 dark:text-terminal-text-dark/80">
-              <p className="mb-4">
-                {c.intro}
-              </p>
-              <p className="text-sm">
-                Feel free to reach out through any of the channels below:
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Contact Methods */}
-        <div className="space-y-3 sm:space-y-4 mb-8 sm:mb-12">
-          {contacts.map((contact, index) => (
-            <div
-              key={index}
-              className="border border-terminal-text-light/20 dark:border-terminal-text-dark/20 p-4 hover:border-terminal-accent-amber dark:hover:border-terminal-accent-amber transition-colors group"
-            >
-              <div className="flex items-start gap-4">
-                <span className="text-2xl">{contact.icon}</span>
-                <div className="flex-1">
-                  <div className="text-terminal-accent-cyan text-sm mb-1">
-                    {contact.label}:
-                  </div>
-                  {contact.href === '#' ? (
-                    <span className="text-terminal-text-light/60 dark:text-terminal-text-dark/60">
-                      {contact.value}
-                    </span>
-                  ) : (
-                    <a
-                      href={contact.href}
-                      target={contact.href.startsWith('http') ? '_blank' : undefined}
-                      rel={contact.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="text-terminal-accent-yellow hover:text-terminal-accent-cyan dark:hover:text-terminal-accent-cyan transition-colors group-hover:underline"
-                    >
-                      {contact.value}
-                    </a>
-                  )}
-                </div>
-                {contact.href !== '#' && (
-                  <span className="text-terminal-accent-pink opacity-0 group-hover:opacity-100 transition-opacity">
-                    →
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Availability */}
-        <div className="border border-terminal-text-light/20 dark:border-terminal-text-dark/20 p-6">
-          <div className="space-y-3 text-sm">
-            <div className="flex items-center gap-2">
-              <span className="text-terminal-text-dark animate-pulse">●</span>
-              <span className="text-terminal-accent-cyan">status:</span>
-              <span className="text-terminal-accent-yellow">
-                {c.status}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-terminal-text-dark animate-pulse">●</span>
-              <span className="text-terminal-accent-cyan">response_time:</span>
-              <span className="text-terminal-accent-yellow">
-                {c.responseTime}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-terminal-text-dark animate-pulse">●</span>
-              <span className="text-terminal-accent-cyan">timezone:</span>
-              <span className="text-terminal-accent-yellow">
-                {c.timezone}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="mt-12 border-t border-terminal-text-light/20 dark:border-terminal-text-dark/20 pt-6">
-          <p className="text-xs text-terminal-text-light/60 dark:text-terminal-text-dark/60">
-            <span className="text-terminal-accent-red">$</span> Looking forward to hearing from you!
-          </p>
-        </div>
+      <BackLink fallback={`/${lang}`} />
+      <header className="mb-9 mt-10 border-t border-terminal-text-dark/25 pt-4 sm:mt-16">
+        <p className="flex justify-between gap-4 text-xs uppercase tracking-widest text-terminal-accent-cyan"><span>Contact desk</span><span aria-hidden="true">TX / RX</span></p>
+        <h1 className="mb-5 mt-8 text-4xl font-bold tracking-tight sm:text-6xl">Get in touch<span className="text-terminal-accent-cyan">.</span></h1>
+        <p className="max-w-2xl text-sm leading-7 text-terminal-text-dark/80 sm:text-base">{contact.intro}</p>
+      </header>
+      <div className="grid gap-4 md:grid-cols-[3fr_2fr]">
+        <section className="flex min-w-0 flex-col items-start justify-between gap-7 border border-terminal-accent-cyan/40 bg-terminal-accent-cyan/[.06] p-6 sm:p-8">
+          <h2 className="text-xs uppercase tracking-widest text-terminal-accent-cyan">Direct email</h2>
+          <p className="break-all text-xl font-bold sm:text-3xl">{contact.email}</p>
+          <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-6 bg-terminal-accent-cyan px-4 py-3 text-sm font-bold text-terminal-bg-dark hover:bg-terminal-text-dark">Write to {profile.alias} <span aria-hidden="true">↗</span></a>
+        </section>
+        <section className="border border-terminal-text-dark/20 p-6 sm:p-8">
+          <h2 className="mb-4 text-xs uppercase tracking-widest text-terminal-accent-yellow">Before you write</h2>
+          <dl className="space-y-3 text-sm">
+            {Object.entries({ Availability: contact.status, 'Reply time': contact.responseTime, 'Time zone': contact.timezone }).map(([label, value]) => (
+              <div key={label}><dt className="text-xs text-terminal-text-dark/65">{label}</dt><dd className="mt-1">{value}</dd></div>
+            ))}
+          </dl>
+        </section>
       </div>
+      {channels.length > 0 && <section className="my-10">
+        <h2 className="mb-4 text-xs uppercase tracking-widest text-terminal-text-dark/70">Other channels</h2>
+        <ul className="divide-y divide-terminal-text-dark/20 border-y border-terminal-text-dark/20">
+          {channels.map(channel => <li key={channel.name}>
+            <a href={channel.href} target="_blank" rel="noopener noreferrer" className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-4 hover:text-terminal-accent-cyan sm:grid-cols-[9rem_1fr_auto]">
+              <span className="font-bold">{channel.name}</span><span className="col-start-1 row-start-2 break-all text-sm text-terminal-text-dark/70 sm:col-auto sm:row-auto">{channel.value}</span><span aria-hidden="true" className="col-start-2 row-start-1 text-terminal-accent-cyan sm:col-auto">↗</span>
+            </a>
+          </li>)}
+        </ul>
+      </section>}
     </div>
-  );
+  )
 }
