@@ -61,24 +61,66 @@ export function parseProjectInput(body: unknown): Result<ProjectInput> {
 
   const name = str(b.name, 80)?.trim()
   if (!name) return { ok: false, error: 'name is required (max 80 chars)' }
-  const description = str(b.description, 2000)?.trim()
-  if (!description) return { ok: false, error: 'description is required (max 2000 chars)' }
+
+  const description = str(b.description, 50_000)?.trim()
+  if (description === undefined || description === null) return { ok: false, error: 'description too long' }
+
   const github = str(b.github, 300)?.trim()
   if (!github || !/^https:\/\/\S+$/.test(github)) return { ok: false, error: 'github must be an https URL' }
+
+  const liveUrl = str(b.liveUrl ?? '', 300)?.trim() || null
+  if (liveUrl && !/^https?:\/\/\S+$/.test(liveUrl)) return { ok: false, error: 'live URL must be an https URL' }
+
   if (b.status !== 'active' && b.status !== 'wip' && b.status !== 'archived') {
     return { ok: false, error: 'status must be active, wip or archived' }
   }
-  const stack = Array.isArray(b.stack)
-    ? b.stack
-        .filter((s): s is string => typeof s === 'string')
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : []
-  if (stack.length > 12 || stack.some((s) => s.length > 30)) {
-    return { ok: false, error: 'stack: max 12 items, 30 chars each' }
+
+  if (b.role !== 'solo' && b.role !== 'lead' && b.role !== 'contributor') {
+    return { ok: false, error: 'role must be solo, lead or contributor' }
   }
+
+  if (b.visibility !== 'public' && b.visibility !== 'draft') {
+    return { ok: false, error: 'visibility must be public or draft' }
+  }
+
+  const stack = Array.isArray(b.stack)
+    ? b.stack.filter((s): s is string => typeof s === 'string').map((s) => s.trim()).filter(Boolean)
+    : []
+  if (stack.length > 20 || stack.some((s) => s.length > 30)) {
+    return { ok: false, error: 'stack: max 20 items, 30 chars each' }
+  }
+
+  const images = Array.isArray(b.images)
+    ? b.images.filter((s): s is string => typeof s === 'string').map((s) => s.trim()).filter(Boolean)
+    : []
+  if (images.length > 10) return { ok: false, error: 'images: max 10' }
+  if (images.some((s) => !isSafeUrl(s))) return { ok: false, error: 'images must be /uploads/ paths or https URLs' }
+
+  const links = Array.isArray(b.links)
+    ? (b.links as unknown[]).filter((l): l is { label: string; url: string } =>
+        typeof l === 'object' && l !== null &&
+        typeof (l as Record<string, unknown>).label === 'string' &&
+        typeof (l as Record<string, unknown>).url === 'string'
+      ).map((l) => ({ label: l.label.trim().slice(0, 40), url: l.url.trim().slice(0, 300) }))
+      .filter((l) => l.label && /^https?:\/\/\S+$/.test(l.url))
+    : []
+  if (links.length > 8) return { ok: false, error: 'links: max 8' }
+
+  const startDate = str(b.startDate ?? '', 10)?.trim() || null
+  if (startDate && !/^\d{4}-\d{2}$/.test(startDate)) return { ok: false, error: 'startDate must be YYYY-MM' }
+  const endDate = str(b.endDate ?? '', 10)?.trim() || null
+  if (endDate && !/^\d{4}-\d{2}$/.test(endDate)) return { ok: false, error: 'endDate must be YYYY-MM' }
+
   const sortOrder = Number.isInteger(b.sortOrder) ? (b.sortOrder as number) : 0
-  return { ok: true, value: { name, description, github, status: b.status, stack, sortOrder, featured: b.featured === true } }
+
+  return {
+    ok: true,
+    value: {
+      name, description, github, liveUrl, status: b.status, role: b.role,
+      visibility: b.visibility, stack, images, links, startDate, endDate,
+      sortOrder, featured: b.featured === true,
+    },
+  }
 }
 
 export function parseProjectOrder(body: unknown): Result<number[]> {

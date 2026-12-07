@@ -3,7 +3,7 @@ import ProjectsList from '@/components/admin/ProjectsList'
 import { listProjects } from '@/lib/db'
 
 export default function ProjectsAdminPage() {
-  const projects = listProjects()
+  const projects = listProjects({ includeHidden: true })
   return (
     <>
       <div className="flex items-center justify-between mb-6">

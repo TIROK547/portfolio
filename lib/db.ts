@@ -10,6 +10,13 @@ export const UPLOAD_DIR = path.join(DATA_DIR, 'uploads')
 
 export type PostStatus = 'draft' | 'published'
 export type ProjectStatus = 'active' | 'wip' | 'archived'
+export type ProjectRole = 'solo' | 'lead' | 'contributor'
+export type ProjectVisibility = 'public' | 'draft'
+
+export interface ProjectLink {
+  label: string
+  url: string
+}
 
 export interface PostSummary {
   id: number
@@ -34,7 +41,14 @@ export interface Project {
   description: string
   stack: string[]
   github: string
+  liveUrl: string | null
+  images: string[]
   status: ProjectStatus
+  role: ProjectRole
+  visibility: ProjectVisibility
+  startDate: string | null
+  endDate: string | null
+  links: ProjectLink[]
   sortOrder: number
   featured: boolean
 }
@@ -49,6 +63,7 @@ export interface PostInput {
   status: PostStatus
 }
 export type ProjectInput = Omit<Project, 'id'>
+
 
 export class SlugTakenError extends Error {
   constructor() {
@@ -92,7 +107,14 @@ CREATE TABLE IF NOT EXISTS projects (
   description TEXT NOT NULL,
   stack       TEXT NOT NULL DEFAULT '[]',
   github      TEXT NOT NULL,
+  live_url    TEXT,
+  images      TEXT NOT NULL DEFAULT '[]',
   status      TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','wip','archived')),
+  role        TEXT NOT NULL DEFAULT 'solo' CHECK (role IN ('solo','lead','contributor')),
+  visibility  TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('public','draft')),
+  start_date  TEXT,
+  end_date    TEXT,
+  links       TEXT NOT NULL DEFAULT '[]',
   sort_order  INTEGER NOT NULL DEFAULT 0,
   featured    INTEGER NOT NULL DEFAULT 0
 );
@@ -122,14 +144,41 @@ export function getDb(): Database.Database {
   db.pragma('foreign_keys = ON')
   db.exec(SCHEMA)
 
+  // Migrations: add new columns to existing databases
+  const projectCols = (db.prepare("PRAGMA table_info(projects)").all() as { name: string }[]).map(c => c.name)
+  const addCol = (col: string, def: string) => {
+    if (!projectCols.includes(col)) db.exec(`ALTER TABLE projects ADD COLUMN ${col} ${def}`)
+  }
+  addCol('live_url',   'TEXT')
+  addCol('images',     "TEXT NOT NULL DEFAULT '[]'")
+  addCol('role',       "TEXT NOT NULL DEFAULT 'solo'")
+  addCol('visibility', "TEXT NOT NULL DEFAULT 'public'")
+  addCol('start_date', 'TEXT')
+  addCol('end_date',   'TEXT')
+  addCol('links',      "TEXT NOT NULL DEFAULT '[]'")
+
   const { n } = db.prepare('SELECT COUNT(*) AS n FROM projects').get() as { n: number }
   if (n === 0) {
     const ins = db.prepare(
-      'INSERT INTO projects (name, description, stack, github, status, sort_order, featured) VALUES (?,?,?,?,?,?,?)',
+      `INSERT INTO projects
+         (name, description, stack, github, live_url, images, status, role, visibility,
+          start_date, end_date, links, sort_order, featured)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     )
     db.transaction(() => {
       seedProjects.forEach((p, i) =>
-        ins.run(p.name, p.description, JSON.stringify(p.stack), p.github, p.status, i, p.featured ? 1 : 0),
+        ins.run(
+          p.name, p.description, JSON.stringify(p.stack), p.github,
+          (p as { liveUrl?: string }).liveUrl ?? null,
+          JSON.stringify((p as { images?: string[] }).images ?? []),
+          p.status,
+          (p as { role?: string }).role ?? 'solo',
+          'public',
+          (p as { startDate?: string }).startDate ?? null,
+          null,
+          '[]',
+          i, p.featured ? 1 : 0,
+        ),
       )
     })()
   }
@@ -360,7 +409,14 @@ interface ProjectRow {
   description: string
   stack: string
   github: string
+  live_url: string | null
+  images: string
   status: ProjectStatus
+  role: ProjectRole
+  visibility: ProjectVisibility
+  start_date: string | null
+  end_date: string | null
+  links: string
   sort_order: number
   featured: number
 }
@@ -371,13 +427,23 @@ const toProject = (r: ProjectRow): Project => ({
   description: r.description,
   stack: JSON.parse(r.stack) as string[],
   github: r.github,
+  liveUrl: r.live_url,
+  images: JSON.parse(r.images ?? '[]') as string[],
   status: r.status,
+  role: (r.role ?? 'solo') as ProjectRole,
+  visibility: (r.visibility ?? 'public') as ProjectVisibility,
+  startDate: r.start_date,
+  endDate: r.end_date,
+  links: JSON.parse(r.links ?? '[]') as ProjectLink[],
   sortOrder: r.sort_order,
   featured: r.featured === 1,
 })
 
-export function listProjects(opts: { featuredOnly?: boolean } = {}): Project[] {
-  const where = opts.featuredOnly ? 'WHERE featured = 1' : ''
+export function listProjects(opts: { featuredOnly?: boolean; includeHidden?: boolean } = {}): Project[] {
+  const conds: string[] = []
+  if (opts.featuredOnly) conds.push('featured = 1')
+  if (!opts.includeHidden) conds.push("(visibility = 'public' OR visibility IS NULL)")
+  const where = conds.length ? `WHERE ${conds.join(' AND ')}` : ''
   return (getDb().prepare(`SELECT * FROM projects ${where} ORDER BY sort_order, id`).all() as ProjectRow[]).map(
     toProject,
   )
@@ -395,20 +461,34 @@ export function saveProject(input: ProjectInput, id?: number): Project | null {
     input.description,
     JSON.stringify(input.stack),
     input.github,
+    input.liveUrl?.trim() || null,
+    JSON.stringify(input.images ?? []),
     input.status,
+    input.role ?? 'solo',
+    input.visibility ?? 'public',
+    input.startDate?.trim() || null,
+    input.endDate?.trim() || null,
+    JSON.stringify(input.links ?? []),
     input.sortOrder,
     input.featured ? 1 : 0,
   ]
   if (id === undefined) {
     const res = db
       .prepare(
-        'INSERT INTO projects (name, description, stack, github, status, sort_order, featured) VALUES (?,?,?,?,?,?,?)',
+        `INSERT INTO projects
+           (name, description, stack, github, live_url, images, status, role, visibility,
+            start_date, end_date, links, sort_order, featured)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       )
       .run(...args)
     return getProject(Number(res.lastInsertRowid))
   }
   const res = db
-    .prepare('UPDATE projects SET name=?, description=?, stack=?, github=?, status=?, sort_order=?, featured=? WHERE id=?')
+    .prepare(
+      `UPDATE projects SET name=?, description=?, stack=?, github=?, live_url=?, images=?,
+         status=?, role=?, visibility=?, start_date=?, end_date=?, links=?,
+         sort_order=?, featured=? WHERE id=?`,
+    )
     .run(...args, id)
   return res.changes ? getProject(id) : null
 }

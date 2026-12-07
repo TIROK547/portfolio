@@ -45,23 +45,15 @@ export default async function ProjectsPage({ params }: { params: Promise<{ lang:
         </div>
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
-
-        {/* Add More Section */}
-        <div className="border border-terminal-text-light/20 dark:border-terminal-text-dark/20 p-6 border-dashed">
-          <div className="text-center">
-            <p className="text-terminal-text-light/60 dark:text-terminal-text-dark/60 mb-2">
-              <span className="text-terminal-accent-cyan">[INFO]</span> More projects coming soon...
-            </p>
-            <p className="text-xs text-terminal-text-light/40 dark:text-terminal-text-dark/40">
-              Currently working on new features and documenting existing work.
-            </p>
+        {projects.length === 0 ? (
+          <p className="text-sm text-terminal-text-dark/50">no projects yet</p>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
+            {projects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -102,7 +102,7 @@ export default async function Image({ params }: { params: Params }) {
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
-            padding: '150px 72px 60px 72px',
+            padding: '180px 72px 60px 72px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '28px' }}>

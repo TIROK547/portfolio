@@ -78,6 +78,7 @@ export default function ProjectsList({ initial }: { initial: Project[] }) {
               {p.name}
             </Link>
             {p.featured && <span className="text-xs text-terminal-accent-magenta">[home]</span>}
+            {p.visibility === 'draft' && <span className="text-xs text-terminal-accent-amber">[draft]</span>}
             <span className="text-xs text-terminal-text-dark/60">{p.status}</span>
           </li>
         ))}
