@@ -269,6 +269,7 @@ export default function ProjectForm({ initial }: { initial?: Project }) {
               }}
             />
           </label>
+          <p className="text-xs opacity-70">The project gallery also imports images from the public GitHub repository’s root screenshots folder. Add optional cover images or extras here.</p>
           <div className="flex gap-2">
             <input
               aria-label="Image URL"

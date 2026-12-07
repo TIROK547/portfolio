@@ -7,6 +7,7 @@ import { makeExcerpt } from '@/lib/slug'
 import Markdown from '@/components/Markdown'
 import TechIcon from '@/components/TechIcon'
 import ProjectGallery from '@/components/ProjectGallery'
+import { projectGalleryImages } from '@/lib/project-screenshots'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ lang: string; id: string }> }
@@ -18,12 +19,14 @@ function publishedProject(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lang, id } = await params
   const p = publishedProject(id)
-  return contentMetadata(p.name, p.summary || makeExcerpt(p.description), siteUrl(lang, 'projects', p.slug), p.images[0]?.url)
+  const images = await projectGalleryImages(p.github, p.images)
+  return contentMetadata(p.name, p.summary || makeExcerpt(p.description), siteUrl(lang, 'projects', p.slug), images[0]?.url)
 }
 export default async function ProjectPage({ params }: Props) {
   const { lang, id } = await params
   const project = publishedProject(id)
   if (id !== project.slug) permanentRedirect(siteUrl(lang, 'projects', project.slug))
+  const images = await projectGalleryImages(project.github, project.images)
   const url = siteUrl(lang, 'projects', project.slug)
   const workId = `${url}#project`
   const graph = {
@@ -35,7 +38,7 @@ export default async function ProjectPage({ params }: Props) {
         contributor: { '@id': PERSON_ID }, keywords: project.stack,
         ...(project.github ? { codeRepository: project.github } : {}),
         ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
-        ...(project.images.length ? { image: project.images.map(image => absoluteUrl(image.url)) } : {}) },
+        ...(images.length ? { image: images.map(image => absoluteUrl(image.url)) } : {}) },
     ],
   }
   return (
@@ -104,7 +107,7 @@ export default async function ProjectPage({ params }: Props) {
             )}
           </div>
         </header>
-        <ProjectGallery images={project.images} name={project.name} />
+        <ProjectGallery images={images} name={project.name} />
         <section className="max-w-3xl mx-auto py-4 min-w-0 break-words">
           <Markdown>
             {project.description || '*Documentation coming soon.*'}
